@@ -487,6 +487,15 @@ h1, h2, h3 {{ font-family: var(--display); line-height: 1.04; letter-spacing: -0
 .fact dt {{ color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding-top: 3px; }}
 .fact dd {{ margin: 0; font-weight: 600; }}
 .fact sup {{ color: var(--accent); }}
+.nc-teaser {{ display: block; margin: 18px 0; padding: 18px 20px; border-radius: var(--r); background: var(--band); color: var(--band-ink); text-decoration: none; border-left: 4px solid var(--gold, #D9A35E); }}
+.nc-teaser b {{ display: block; font-family: var(--display); font-size: 22px; margin-bottom: 6px; }}
+.nc-teaser span {{ color: var(--band-muted); font-size: 15px; }}
+.nc-teaser:hover {{ filter: brightness(1.12); }}
+.school {{ margin: 22px 0; padding: 18px 20px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); background: var(--surface); }}
+.school h3 {{ font-size: 22px; margin: 6px 0 8px; }}
+.school p {{ margin: 0 0 12px; }}
+.facs {{ list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }}
+.facs li {{ font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }}
 .about {{ color: var(--muted); margin: 0 0 14px; }}
 .amen {{ list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 6px; }}
 .amen li {{ font-size: 13px; padding: 5px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }}
@@ -610,7 +619,7 @@ dialog.lb #lb-close {{ position: fixed; top: calc(14px + env(safe-area-inset-top
   <div class="wrap">
     <a class="brand" href="#top"><img class="face" src="media/img/florin-s.webp" alt="" width="40" height="40"><span><b>BALI INVEST <i class="club">CLUB</i></b><small>Florin · Nuanu & Bali property</small></span></a>
     <div class="region" role="navigation" aria-label="Region"><a href="/" aria-current="page">Bali</a><a href="/dubai">Dubai</a></div>
-    <nav aria-label="Sections"><a href="#nuanu">Nuanu</a><a href="#map">Map</a><a href="#projects">Projects</a><a href="#breig">BREIG villas</a><a href="#contact">Contact</a></nav>
+    <nav aria-label="Sections"><a href="/nuanu-city">Nuanu City</a><a href="#map">Map</a><a href="#projects">Projects</a><a href="#breig">BREIG villas</a><a href="#contact">Contact</a></nav>
     <a class="btn wa sm" href="{wa("Hello Florin, I'd like details about property in Nuanu, Bali.")}" target="_blank" rel="noopener">{WA_ICON}<span>WhatsApp</span></a>
   </div>
 </header>
@@ -637,11 +646,12 @@ dialog.lb #lb-close {{ position: fixed; top: calc(14px + env(safe-area-inset-top
   <div class="wrap intro-grid">
     <div>
       <p class="eyebrow">About the area</p>
-      <h2>A creative city on the black-sand coast</h2>
-      <p>Nuanu is a master-planned creative city in Tabanan, on Bali's west coast, about 15 minutes from Canggu. It mixes villas, residences and hotels with beach clubs, art spaces, international schools, wellness and restaurants, all inside one walkable, landscaped community next to Nyanyi Beach.</p>
+      <h2>A creative city on the ocean</h2>
+      <p>Nuanu is a 44-hectare creative city right on the ocean in Tabanan, on Bali's west coast, about 15 minutes from Canggu, next to Nyanyi Beach.</p>
+      <a class="nc-teaser" href="/nuanu-city"><b>Nuanu City has everything you need.</b><span>Beach club, Cambridge school, art museum, immersive cinema, wellness, nature and more. See all facilities &rarr;</span></a>
       <p>Every project on this page sits inside Nuanu and uses its shared infrastructure. Several offer freehold ownership for foreign buyers.</p>
       <dl class="stats">
-        <div><dt>44 ha</dt><dd>of planned city infrastructure</dd></div>
+        <div><dt>44 ha</dt><dd>creative city, 70%+ green space</dd></div>
         <div><dt>15</dt><dd>projects in this presentation</dd></div>
         <div><dt>$115k</dt><dd>lowest starting price (Black Sands Oasis)</dd></div>
         <div><dt>~15 min</dt><dd>drive to Canggu</dd></div>
