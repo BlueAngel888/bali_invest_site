@@ -380,12 +380,22 @@ h1, h2, h3 {{ font-family: var(--display); line-height: 1.04; letter-spacing: -0
 .brand {{ display: flex; align-items: center; gap: 10px; text-decoration: none; }}
 .brand .face {{ width: 40px; height: 40px; }}
 .brand b {{ font-family: var(--display); font-size: 18px; letter-spacing: .02em; }}
+.brand b .club {{ font-style: normal; color: var(--gold); margin-left: .28em; letter-spacing: .16em; font-size: .9em; }}
+:root {{ --gold: #B8902E; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --gold: #E2BF62; }} }}
+:root[data-theme="dark"] {{ --gold: #E2BF62; }}
+@media (max-width: 520px) {{ .brand b .club {{ display: block; margin-left: 0; margin-top: 2px; font-size: .95em; }} }}
 .brand small {{ display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .08em; }}
 .bar nav {{ display: flex; gap: 18px; font-size: 14px; font-weight: 600; }}
 .bar nav a {{ text-decoration: none; color: var(--muted); }}
 .bar nav a:hover {{ color: var(--ink); }}
 @media (max-width: 820px) {{ .bar nav {{ display: none; }} }}
-@media (max-width: 480px) {{ .brand small {{ display: none; }} }}
+@media (max-width: 480px) {{ .brand b .club {{ font-style: normal; color: var(--gold); margin-left: .28em; letter-spacing: .16em; font-size: .9em; }}
+:root {{ --gold: #B8902E; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --gold: #E2BF62; }} }}
+:root[data-theme="dark"] {{ --gold: #E2BF62; }}
+@media (max-width: 520px) {{ .brand b .club {{ display: block; margin-left: 0; margin-top: 2px; font-size: .95em; }} }}
+.brand small {{ display: none; }} }}
 
 .btn {{ display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; border: 0; cursor: pointer; line-height: 1.2; }}
 .btn.wa {{ background: var(--wa); color: var(--wa-ink); }}
@@ -598,7 +608,7 @@ dialog.lb #lb-close {{ position: fixed; top: calc(14px + env(safe-area-inset-top
 
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="#top"><img class="face" src="media/img/florin-s.webp" alt="" width="40" height="40"><span><b>BALI INVEST</b><small>Florin · Nuanu & Bali property</small></span></a>
+    <a class="brand" href="#top"><img class="face" src="media/img/florin-s.webp" alt="" width="40" height="40"><span><b>BALI INVEST <i class="club">CLUB</i></b><small>Florin · Nuanu & Bali property</small></span></a>
     <div class="region" role="navigation" aria-label="Region"><a href="/" aria-current="page">Bali</a><a href="/dubai">Dubai</a></div>
     <nav aria-label="Sections"><a href="#nuanu">Nuanu</a><a href="#map">Map</a><a href="#projects">Projects</a><a href="#breig">BREIG villas</a><a href="#contact">Contact</a></nav>
     <a class="btn wa sm" href="{wa("Hello Florin, I'd like details about property in Nuanu, Bali.")}" target="_blank" rel="noopener">{WA_ICON}<span>WhatsApp</span></a>
@@ -707,7 +717,7 @@ dialog.lb #lb-close {{ position: fixed; top: calc(14px + env(safe-area-inset-top
 
 <footer class="disclaimer"><div class="wrap">
   <p><sup>*</sup>Projected yields are developer estimates and are not guaranteed. Prices are starting prices in USD and may change; please confirm current prices before any decision. Visuals are developer renders and photos.</p>
-  <p>Nuanu project data: Nuanu Real Estate partner portal. BREIG data: public listings (Rumavi, Realting, Lazudi), indicative only. © Bali Invest · PT Bali Investment Experts (PT PMA), Kerobokan, Badung, Bali · Florin Dragu, Director · {WA_DISPLAY} · {EMAIL}</p>
+  <p>Nuanu project data: Nuanu Real Estate partner portal. BREIG data: public listings (Rumavi, Realting, Lazudi), indicative only. © Bali Invest Club · PT Bali Investment Experts (PT PMA), Kerobokan, Badung, Bali · Florin Dragu, Director · {WA_DISPLAY} · {EMAIL}</p>
 </div></footer>
 
 <a class="float" href="{wa("Hello Florin, I'd like details about property in Bali.")}" target="_blank" rel="noopener" aria-label="Chat with Florin on WhatsApp">
@@ -820,7 +830,7 @@ tail = (tail.replace(wa("Hello Florin, I'd like details about property in Bali."
                      "I help investors from Europe and Australia buy property in Bali and Dubai, from the first shortlist to the final paperwork."))
 dpage = head + f'''<header class="bar">
   <div class="wrap">
-    <a class="brand" href="/"><img class="face" src="media/img/florin-s.webp" alt="" width="40" height="40"><span><b>BALI INVEST</b><small>Florin · Bali & Dubai property</small></span></a>
+    <a class="brand" href="/"><img class="face" src="media/img/florin-s.webp" alt="" width="40" height="40"><span><b>BALI INVEST <i class="club">CLUB</i></b><small>Florin · Bali & Dubai property</small></span></a>
     <div class="region" role="navigation" aria-label="Region"><a href="/">Bali</a><a href="/dubai" aria-current="page">Dubai</a></div>
     <nav aria-label="Sections"><a href="#projects">Projects</a><a href="#tonino">Tonino Lamborghini</a><a href="#contact">Contact</a></nav>
     <a class="btn wa sm" href="{wa(dx_msg)}" target="_blank" rel="noopener">{WA_ICON}<span>WhatsApp</span></a>
