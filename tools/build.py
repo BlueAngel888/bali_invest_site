@@ -487,6 +487,11 @@ h1, h2, h3 {{ font-family: var(--display); line-height: 1.04; letter-spacing: -0
 .fact dt {{ color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding-top: 3px; }}
 .fact dd {{ margin: 0; font-weight: 600; }}
 .fact sup {{ color: var(--accent); }}
+.school {{ margin: 22px 0; padding: 18px 20px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); background: var(--surface); }}
+.school h3 {{ font-size: 22px; margin: 6px 0 8px; }}
+.school p {{ margin: 0 0 12px; }}
+.facs {{ list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }}
+.facs li {{ font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }}
 .about {{ color: var(--muted); margin: 0 0 14px; }}
 .amen {{ list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 6px; }}
 .amen li {{ font-size: 13px; padding: 5px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }}
@@ -638,10 +643,18 @@ dialog.lb #lb-close {{ position: fixed; top: calc(14px + env(safe-area-inset-top
     <div>
       <p class="eyebrow">About the area</p>
       <h2>A creative city on the black-sand coast</h2>
-      <p>Nuanu is a master-planned creative city in Tabanan, on Bali's west coast, about 15 minutes from Canggu. It mixes villas, residences and hotels with beach clubs, art spaces, international schools, wellness and restaurants, all inside one walkable, landscaped community next to Nyanyi Beach.</p>
+      <p>Nuanu is a 44-hectare creative city right on the ocean in Tabanan, on Bali's west coast, about 15 minutes from Canggu. Nyanyi Beach, with its black volcanic sand, is a short walk away, and more than 70% of the land stays green: rivers, jungle, gardens and forest trails. You live in nature, a few minutes from the waves.</p>
+      <div class="school">
+        <p class="eyebrow">Cambridge school inside Nuanu</p>
+        <h3>ProEd Global School Nuanu</h3>
+        <p>A Cambridge-accredited international school with a full Cambridge pathway from <b>Nursery to Year 11</b> (Primary, Lower and Upper Secondary), extending to <b>Year 13 from August 2027</b> with a new secondary building. The campus sits between two rivers and green fields.</p>
+        <ul class="facs"><li>Open-air bamboo &amp; tented classrooms</li><li>Library</li><li>Art room</li><li>Music room</li><li>Basketball court with stadium seating</li><li>Sports pitch</li><li>Performance amphitheatre</li><li>Two playgrounds</li><li>Maths support room</li><li>EAL (English support) room</li><li>School counsellor</li><li>Café</li></ul>
+      </div>
+      <p class="eyebrow" style="margin-top:22px">Inside Nuanu</p>
+      <ul class="facs"><li>Luna Beach Club</li><li>Labyrinth Art Museum</li><li>Dome 360&deg; projection</li><li>Aurora Media Park forest trail</li><li>Popper's Triangle art garden</li><li>Magic Garden (500+ orchids)</li><li>THK Tower viewpoint</li><li>Lumeira Wellness spa</li><li>Oshom hotel &amp; saltwater pool</li><li>Pasar Nusantara floating market</li><li>Restaurant 369</li><li>Horizon Glassworks</li></ul>
       <p>Every project on this page sits inside Nuanu and uses its shared infrastructure. Several offer freehold ownership for foreign buyers.</p>
       <dl class="stats">
-        <div><dt>44 ha</dt><dd>of planned city infrastructure</dd></div>
+        <div><dt>44 ha</dt><dd>creative city, 70%+ green space</dd></div>
         <div><dt>15</dt><dd>projects in this presentation</dd></div>
         <div><dt>$115k</dt><dd>lowest starting price (Black Sands Oasis)</dd></div>
         <div><dt>~15 min</dt><dd>drive to Canggu</dd></div>
