@@ -646,9 +646,9 @@ dialog.lb #lb-close {{ position: fixed; top: calc(14px + env(safe-area-inset-top
   <div class="wrap intro-grid">
     <div>
       <p class="eyebrow">About the area</p>
-      <h2>A creative city on the ocean</h2>
-      <p>Nuanu is a 44-hectare creative city right on the ocean in Tabanan, on Bali's west coast, about 15 minutes from Canggu, next to Nyanyi Beach.</p>
-      <a class="nc-teaser" href="/nuanu-city"><b>Nuanu City has everything you need.</b><span>Beach club, Cambridge school, art museum, immersive cinema, wellness, nature and more. See all facilities &rarr;</span></a>
+      <h2>A creative city by the ocean</h2>
+      <p>Nuanu is a 44-hectare creative city on the ocean side of Tabanan, on Bali's west coast, about 15 minutes from Canggu and a short walk from Nyanyi Beach.</p>
+      <a class="nc-teaser" href="/nuanu-city"><b>Nuanu City has everything you need.</b><span>Cambridge school, kids' activities, beach club, art museum, immersive cinema, wellness, nature and more. See all facilities &rarr;</span></a>
       <p>Every project on this page sits inside Nuanu and uses its shared infrastructure. Several offer freehold ownership for foreign buyers.</p>
       <dl class="stats">
         <div><dt>44 ha</dt><dd>creative city, 70%+ green space</dd></div>
