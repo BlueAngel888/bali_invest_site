@@ -316,25 +316,30 @@
  "Luna Beach Club": [
   [
    "luna-beach-club-1",
-   1200,
-   675
+   1400,
+   1050
   ],
   [
    "luna-beach-club-2",
-   1050,
-   1400
+   1400,
+   788
   ],
   [
    "luna-beach-club-3",
-   1400,
-   933
+   800,
+   533
+  ],
+  [
+   "luna-beach-club-4",
+   800,
+   533
   ]
  ],
  "Restaurant 369": [
   [
    "restaurant-369-1",
-   1200,
-   800
+   1400,
+   933
   ],
   [
    "restaurant-369-2",
@@ -343,6 +348,11 @@
   ],
   [
    "restaurant-369-3",
+   1200,
+   800
+  ],
+  [
+   "restaurant-369-4",
    1200,
    800
   ]
