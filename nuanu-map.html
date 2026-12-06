@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Nuanu City Map | Bali Invest Club</title>
+<meta name="description" content="Interactive aerial map of Nuanu Creative City, Bali: every residential project, school, venue and coming-soon development.">
+<script>try{if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add("emb")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: confident resort guide, like the estate's own concierge map.
+   IDEA: the aerial site map from the sales gallery, now live and filterable.
+   PICTURE: the AI-upscaled aerial of Nuanu, deep-zoom tiles, every place pinned.
+   COLOUR and TYPE: jungle green #0e2a1c, lime project pins, one colour per category; Urbanist.
+   LAYOUT: band + category tabs on top, map fills the screen, directory beside (wide) or below (phone). */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1711);--ink:light-dark(#10261b,#e8f1ea);--mut:light-dark(#56665b,#9fb3a6);--line:light-dark(#e2e8e0,#1f3328);--card:light-dark(#f3f6f0,#13241b);--deep:#0e2a1c;--lime:#b8e335}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+/* embedded on another page */
+.emb body{height:100vh;display:flex;flex-direction:column}
+.emb .ttl,.emb .side{display:none}
+.emb .top{padding:10px 12px 6px}
+.emb .tabs{padding:4px 12px 10px;gap:6px}
+.emb .tab,.emb .all{min-height:40px;font-size:14px}
+.emb .wrap{flex:1;min-height:0;display:block;height:auto}
+.emb .mapbox{height:100%;min-height:0}
+.full{display:none}.emb .full{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#fff;color:#10261b;font-size:20px;font-weight:800;box-shadow:0 2px 10px #0005;text-decoration:none}
+.g2{position:absolute;inset:0;z-index:1002;display:grid;place-items:center;background:#0008;color:#fff;font-weight:800;font-size:18px;text-align:center;padding:20px;pointer-events:none;opacity:0;transition:opacity .25s}
+.g2.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#fff;padding:16px max(3vw,14px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.top h1{margin:0;font-size:clamp(30px,4.4vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.5px}
+.top p{margin:0;color:#b9cfc0;font-size:15px}
+.tabs{background:var(--deep);padding:4px max(3vw,14px) 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:820px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border-radius:999px;border:1.5px solid #ffffff33;background:#ffffff10;color:#dfeae2;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.tab i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab small{font-size:12px;font-weight:700;opacity:.75}
+.tab[aria-pressed=true]{background:var(--c);color:var(--k);border-color:var(--c)}
+.tab[aria-pressed=true] i{background:var(--k);box-shadow:0 0 0 2px var(--c)}
+.tab:focus-visible,.all:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.top{justify-content:space-between}
+.all{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+.all[aria-pressed=true]{background:#fff;color:#0e2a1c}
+.btns{display:flex;gap:8px}
+@media(max-width:820px){.btns{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+.soonb{border-color:#ffd84a;color:#ffd84a}.soonb[aria-pressed=true]{background:#ffd84a;color:#10261b}
+.ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+</style>
+<header class="top"><div class="ttl"><h1>Nuanu City Map</h1><p>Creative City · Tabanan, Bali · choose categories, then tap a pin</p></div><div class="btns"><button class="all" id="all" aria-pressed="true">All <small>50</small></button><button class="all soonb" id="soon" aria-pressed="false">Coming soon <small id="soonc"></small></button></div></header>
+<nav class="tabs" id="tabs" aria-label="Categories"></nav>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 128px);min-height:600px}.side{overflow:auto;border-left:1px solid var(--line)}}
+.mapbox{position:relative;height:min(72vh,calc(100vw * 1.3));min-height:420px;background:#1d3a20}
+@media(min-width:960px){.mapbox{height:100%}}
+#map{position:absolute;inset:0;background:#1d3a20;font-family:Urbanist,system-ui,sans-serif}
+.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important;color:#10261b!important}
+.leaflet-bar{border:0!important;box-shadow:0 2px 10px #0005!important;border-radius:12px!important;overflow:hidden}
+.fs{width:44px;height:44px;border:0;border-radius:12px;background:#fff;color:#10261b;font-size:20px;font-weight:800;box-shadow:0 2px 10px #0005;cursor:pointer}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#dfeae2;font-weight:700;z-index:500;pointer-events:none;transition:opacity .4s}
+.load.gone{opacity:0}
+/* pins */
+.pn{position:relative;width:34px;height:34px}
+.pn b{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--c);color:var(--k);font-size:14px;font-weight:800;border:3px solid #fff;box-shadow:0 3px 8px #0007;transition:transform .15s}
+.pn .lab{position:absolute;left:40px;top:50%;transform:translateY(-50%);background:#fff;color:#10261b;font-size:13px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px #0006;display:none;pointer-events:none}
+.pn.re .lab{background:#10261b;color:#fff}
+.z3 .pn:not(.re) .lab{display:block}
+.zlo .pn{transform:scale(.72)}
+.pn.sel b{transform:scale(1.3);box-shadow:0 0 0 4px var(--c),0 4px 14px #000a}
+.pn.sel .lab{display:block}
+.pn em{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:#ffd84a;color:#10261b;font:800 9px/1 Urbanist,sans-serif;letter-spacing:.3px;padding:3px 5px;border-radius:6px;font-style:normal;white-space:nowrap;box-shadow:0 1px 4px #0006;pointer-events:none}
+.leaflet-marker-icon.pin-wrap{background:none;border:0}
+.leaflet-marker-icon.pin-wrap:focus-visible .pn b{outline:3px solid #fff;outline-offset:3px}
+/* info card */
+.sheet{position:absolute;left:12px;bottom:12px;z-index:1001;width:min(420px,calc(100% - 24px));background:#fff;color:#10261b;border-radius:18px;padding:16px;box-shadow:0 12px 34px #0007;display:none}
+.sheet.on{display:grid;gap:10px}
+.sheet .h{display:flex;gap:12px;align-items:center;padding-right:40px}
+.sheet .b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:3px solid #fff;box-shadow:0 0 0 1px #0002}
+.sheet h2{margin:0;font-size:22px;line-height:1.15}
+.sheet .c{font-size:14px;color:#56665b;font-weight:600}
+.sheet p{margin:0;font-size:15px}
+.sheet .x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#56665b}
+.sheet .row{display:flex;gap:8px;flex-wrap:wrap}
+.sheet dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px}
+.sheet dt{color:#56665b;font-weight:600}.sheet dd{margin:0;font-weight:700}
+.sheet .tag{display:inline-block;background:#ffd84a;color:#10261b;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800;margin-left:6px;vertical-align:2px}
+@media(max-width:600px){.sheet{max-height:62%;overflow:auto}}
+.sheet a,.sheet .nx{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:#0e2a1c;color:#fff;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:15px}
+.sheet .nx{background:#eef3ea;color:#10261b}
+</style>
+<main class="wrap">
+ <div class="mapbox">
+  <div id="map" aria-label="Aerial map of Nuanu Creative City"></div>
+  <div class="g2" id="g2">Use two fingers to move the map</div>
+  <div class="load" id="load">Loading the aerial map…</div>
+  <div class="sheet" id="sheet" role="dialog" aria-live="polite">
+   <button class="x" id="sx" aria-label="Close">×</button>
+   <div class="h"><div class="b" id="sb"></div><div><h2 id="sn"></h2><div class="c" id="sc"></div></div></div>
+   <p id="sd"></p>
+   <dl id="sdl"></dl>
+   <div class="row"><a id="sg" target="_blank" rel="noopener">Directions</a><button class="nx" id="sp">‹ Prev</button><button class="nx" id="snx">Next ›</button></div>
+  </div>
+ </div>
+
+<style>
+.side{padding:16px max(3vw,14px) 28px}
+@media(min-width:960px){.side{padding:16px 20px 28px}}
+.side input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.side input:focus-visible{outline:3px solid var(--lime);outline-offset:1px}
+.sum{margin:10px 0 0;color:var(--mut);font-size:14px}
+.grp h3{font-size:17px;margin:20px 0 6px;display:flex;align-items:center;gap:8px}
+.grp h3 i{width:12px;height:12px;border-radius:50%}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp li button{width:100%;display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 8px;margin:0 -8px;border:0;background:none;border-radius:10px;text-align:left;cursor:pointer;font-size:16px;font-weight:600}
+.grp li button:hover,.grp li button:focus-visible{background:var(--card);outline:none}
+.grp li button.sel{background:var(--card);box-shadow:inset 3px 0 0 var(--lime)}
+.grp li span.t{display:grid}
+.grp li small{font-weight:500;color:var(--mut);font-size:13px;line-height:1.3}
+.ho{flex:none;margin-left:auto;font-size:12px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 7px;white-space:nowrap}.ho.s{background:#ffd84a;color:#10261b;border-color:#ffd84a}
+.extra{margin-top:20px;padding:12px 14px;border:1.5px dashed #c9a800;border-radius:12px;font-size:15px}.extra b{display:block}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800}
+.empty{color:var(--mut);margin-top:18px}
+.foot{margin-top:24px;font-size:13px;color:var(--mut)}
+</style>
+ <aside class="side">
+  <input id="q" type="search" placeholder="Search a project, school, venue…" aria-label="Search places">
+  <p class="sum" id="sum"></p>
+  <div id="list"></div>
+  <p class="foot">Unofficial guide. Aerial base from Nuanu's published site map (July 2026 update), enhanced with AI upscaling; pin positions follow that map. Prices, handover dates and ROI come from Nuanu Real Estate's sales site (December 2026); projected ROI is the developer's estimate, not a guarantee. Confirm with Nuanu Real Estate before buying.</p>
+ </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const CATS=[["re", "Real Estate", "#b8e335", "#16300f"], ["stay", "Stay", "#ffc83d", "#3a2a00"], ["edu", "Schools & Kids", "#4da3ff", "#06223f"], ["atelier", "Ateliers & Studios", "#d9895b", "#3a1806"], ["art", "Art & Culture", "#ff6fa1", "#40061c"], ["food", "Food, Shops & Nightlife", "#ff5a4e", "#ffffff"], ["well", "Wellness & Sport", "#3dd6c6", "#04302b"], ["events", "Events & Music", "#a98bff", "#1d0b4a"], ["park", "Parks & Nature", "#3fbf6a", "#ffffff"], ["access", "Entrance & Parking", "#25333b", "#ffffff"]];
+const D=[{"id": 1, "n": "Biom", "c": "re", "d": "Residential project, one of Nuanu's newer launches.", "x": 1944.0, "y": 3000.0, "dev": "Biom Development Group", "ho": "Q4 2027", "fr": "$145K (IDR 2.6B)", "roi": "12\u201315.6%", "ten": "Leasehold 35 yrs + up to 20; freehold for 3BR villas", "sz": "35\u2013461 m\u00b2", "soon": 1}, {"id": 2, "n": "Ecoverse", "c": "re", "d": "Apartment residences on the eastern edge, by the river.", "x": 5900.0, "y": 2496.0, "dev": "NPG Indonesia", "ho": "Ready \u00b7 opened Aug 2026", "fr": "$197K (IDR 3.6B)", "roi": "10.3\u201313.2%", "ten": "Leasehold 25 yrs + up to 30", "sz": "40\u2013455 m\u00b2"}, {"id": 3, "n": "Origins", "c": "re", "d": "Residential project in the heart of Nuanu.", "x": 4596.0, "y": 2856.0, "dev": "Baza Development", "ho": "Q2 2027", "fr": "$495K (IDR 9.1B)", "roi": "11.1\u201313.4%", "ten": "Leasehold 25 yrs + 20 guaranteed + 10 priority", "sz": "110\u2013186 m\u00b2 villas", "soon": 1}, {"id": 4, "n": "OXO The Pavilions", "c": "re", "d": "Wellness-focused residences in the northern rice fields.", "x": 2932.0, "y": 868.0, "dev": "OXO Living", "ho": "Q2 2028", "fr": "$635K (IDR 11.6B)", "ten": "Freehold", "sz": "204\u2013333 m\u00b2 villas", "soon": 1}, {"id": 5, "n": "OXO The Residence", "c": "re", "d": "Residences in the northern rice-field district.", "x": 4220.0, "y": 1144.0, "dev": "OXO Living", "ho": "Q1 2027", "fr": "$685K (IDR 12.5B)", "roi": "12.9\u201314%", "ten": "Freehold", "sz": "301\u2013650 m\u00b2", "st": "Sold out", "soon": 1}, {"id": 6, "n": "X.Hotel", "c": "re", "d": "Investment hotel: units are offered to private investors.", "x": 3144.0, "y": 2136.0, "ho": "Q2 2027", "fr": "$174K (IDR 3.2B)", "roi": "11\u201313.3%", "ten": "Leasehold 26 yrs + 20", "sz": "32\u201357 m\u00b2 rooms", "soon": 1}, {"id": 7, "n": "Unit Nuanu Village", "c": "re", "d": "Residential village in the north of Nuanu.", "x": 4740.0, "y": 668.0, "dev": "Unit Space Group", "ho": "Ready", "fr": "$105K (IDR 1.8B)", "roi": "10\u201315%", "ten": "Leasehold 24 yrs + up to 50", "sz": "60\u2013189 m\u00b2", "st": "Sold out"}, {"id": 8, "n": "618 The Collection Vol. 1", "c": "re", "d": "Villas of The Collection series, near the main gate.", "x": 4252.0, "y": 4948.0, "dev": "618 Development", "ho": "Ready", "fr": "$750K (IDR 13.7B)", "roi": "13.2%", "ten": "Leasehold 35 yrs + up to 20", "sz": "490 m\u00b2 villas"}, {"id": 9, "n": "618 The Collection Vol. 2", "c": "re", "d": "Villas of The Collection series, north-west of the centre.", "x": 2272.0, "y": 2344.0, "dev": "618 Development", "ho": "Q1 2027", "fr": "$1M (IDR 19.2B)", "roi": "15.2%", "ten": "Freehold", "sz": "490 m\u00b2 villas", "soon": 1}, {"id": 10, "n": "The Sense", "c": "re", "d": "Residential project on the east side, near Parking Two.", "x": 5428.0, "y": 3384.0}, {"id": 11, "n": "Flower Estates", "c": "re", "d": "Residences at the northern tip, by Parking Three.", "x": 3052.0, "y": 336.0, "dev": "618 Development", "ho": "Q3 2027", "fr": "$500K (IDR 9.1B)", "roi": "15.9\u201316.1%", "ten": "Freehold", "sz": "106\u2013135 m\u00b2 villas", "soon": 1}, {"id": 12, "n": "Black Sands Oasis", "c": "re", "d": "About 1.5 ha of residences, roughly 700 m from the ocean.", "x": 2848.0, "y": 2296.0, "ho": "Q4 2028", "fr": "$115K (IDR 2.1B)", "roi": "11.5\u201313.8%", "ten": "Leasehold 35 yrs + up to 20", "sz": "31\u2013160 m\u00b2", "soon": 1}, {"id": 13, "n": "Luna Residences", "c": "re", "d": "Residences at the southern end, by the river mouth.", "x": 4368.0, "y": 7264.0, "dev": "618 Development", "ho": "Q4 2028", "fr": "$185K (IDR 3.3B)", "roi": "9.4\u201319.3%", "ten": "Leasehold 60+ yrs", "sz": "46\u2013222 m\u00b2", "st": "Exclusive limited access", "soon": 1}, {"id": 49, "n": "Nuanu Real Estate Office 1", "c": "re", "d": "Sales gallery: visit to see projects and book viewings.", "x": 1288.0, "y": 4276.0}, {"id": 50, "n": "Nuanu Real Estate Office 2", "c": "re", "d": "Sales gallery: visit to see projects and book viewings.", "x": 1740.0, "y": 4004.0}, {"id": 14, "n": "Party Suite", "c": "stay", "d": "Stay in the creative core, close to the venues.", "x": 1536.0, "y": 4492.0}, {"id": 15, "n": "Music Camp & Music Studio", "c": "stay", "d": "Stay with a music camp and recording studio.", "x": 1648.0, "y": 3936.0}, {"id": 16, "n": "Oshom", "c": "stay", "d": "Boutique hotel; some suites have their own recording studio.", "x": 1924.0, "y": 5624.0}, {"id": 28, "n": "Jump Academy", "c": "edu", "d": "Activity academy in the creative core.", "x": 2032.0, "y": 4520.0}, {"id": 44, "n": "ProEd Global School", "c": "edu", "d": "Cambridge-accredited international school, Nursery to Year 10.", "x": 3960.0, "y": 3412.0}, {"id": 48, "n": "Genius City", "c": "edu", "d": "AI-focused education district run with Genius Group.", "x": 2236.0, "y": 3480.0}, {"id": 37, "n": "Horizon Glass Workshop", "c": "atelier", "d": "Glassblowing studio with hands-on workshops and a gallery.", "x": 1828.0, "y": 3648.0}, {"id": 45, "n": "Sol Studio", "c": "atelier", "d": "Contemporary and modern dance studio with classes and workshops.", "x": 2044.0, "y": 4016.0}, {"id": 25, "n": "The Earth Sentinels", "c": "art", "d": "Monumental sculpture installation.", "x": 1736.0, "y": 4748.0}, {"id": 26, "n": "THK Tower", "c": "art", "d": "Tri Hita Karana Tower, a rattan art-and-sound landmark by Arthur Mamou-Mani, on the cliff.", "x": 1328.0, "y": 5568.0}, {"id": 27, "n": "Mahabali Pyramid", "c": "art", "d": "Landmark art structure in the creative core.", "x": 2172.0, "y": 3900.0}, {"id": 34, "n": "Eugene Museum", "c": "art", "d": "Art museum of Eugene Kangawa, designed by Andra Matin, opening 2026.", "x": 4304.0, "y": 3428.0}, {"id": 38, "n": "Labyrinth Art Gallery & Dome", "c": "art", "d": "Gallery and dome with immersive shows.", "x": 2016.0, "y": 4188.0}, {"id": 40, "n": "Longhouse", "c": "art", "d": "Two-floor cultural centre showcasing Indonesian arts and crafts.", "x": 1840.0, "y": 3832.0}, {"id": 29, "n": "Sutala Market", "c": "food", "d": "Culinary and lifestyle district.", "x": 1656.0, "y": 5212.0, "ho": "Opening 2027", "soon": 1}, {"id": 31, "n": "Ash", "c": "food", "d": "Food, drinks, music, movies and karaoke in a bamboo building.", "x": 1580.0, "y": 4248.0}, {"id": 33, "n": "Desa Jiwa", "c": "food", "d": "Fashion village with shops and studios.", "x": 1276.0, "y": 4904.0}, {"id": 42, "n": "Luna Beach Club", "c": "food", "d": "Beach club; a waterslide drops to Utopia, a cave pool club.", "x": 1148.0, "y": 5260.0}, {"id": 43, "n": "Nusantara", "c": "food", "d": "Indonesian food hub: several restaurants plus a gallery of crafts.", "x": 2804.0, "y": 4988.0}, {"id": 35, "n": "Fitness Centre", "c": "well", "d": "Gym and sports facilities.", "x": 5036.0, "y": 3736.0}, {"id": 36, "n": "Moana Wellness Hub", "c": "well", "d": "Wellness centre.", "x": 3708.0, "y": 3124.0}, {"id": 41, "n": "Lumeira", "c": "well", "d": "Spa with a huge wood-fired dome sauna, plunge pools and infinity pools.", "x": 3276.0, "y": 3680.0}, {"id": 30, "n": "Amphitheatre Stage", "c": "events", "d": "Open-air stage for concerts and shows.", "x": 1972.0, "y": 5008.0}, {"id": 32, "n": "Block 42", "c": "events", "d": "Hangar venue for up to 5,000 people, with studios, offices and a radio.", "x": 1944.0, "y": 3380.0}, {"id": 47, "n": "Temple of Music", "c": "events", "d": "Music venue.", "x": 4192.0, "y": 2832.0}, {"id": 17, "n": "Aurora Media Park", "c": "park", "d": "Multimedia park of light and sound, best after dark.", "x": 2092.0, "y": 4816.0}, {"id": 18, "n": "Magic Garden", "c": "park", "d": "Garden with butterfly and orchid domes.", "x": 2728.0, "y": 3664.0}, {"id": 19, "n": "Nuanu Park & Art Village", "c": "park", "d": "Public park; the Art Village runs free classes for local children.", "x": 3452.0, "y": 4304.0}, {"id": 20, "n": "Pacha Alpaca", "c": "park", "d": "Alpaca park and experiences.", "x": 2604.0, "y": 3912.0}, {"id": 39, "n": "Odyssey Garden", "c": "park", "d": "Garden in the creative core.", "x": 1372.0, "y": 4176.0}, {"id": 46, "n": "Alpha Wolf Lodge", "c": "park", "d": "Sanctuary for rescued wolves, with a caf\u00e9 and overnight stays.", "x": 4580.0, "y": 2524.0}, {"id": 21, "n": "Nuanu Gate", "c": "access", "d": "Main entrance plaza and festival ground.", "x": 3564.0, "y": 4608.0}, {"id": 22, "n": "Guest Parking One", "c": "access", "d": "Main visitor car park, next to Nuanu Gate.", "x": 3576.0, "y": 5096.0}, {"id": 23, "n": "Parking Two", "c": "access", "d": "East car park, near The Sense.", "x": 5376.0, "y": 3704.0}, {"id": 24, "n": "Parking Three", "c": "access", "d": "North car park, near Flower Estates.", "x": 3624.0, "y": 572.0}];
+const EXTRA=[{"n": "618 The Collection Vol. 3", "d": "New signature villa collection by 618 Development: freehold, 497 m\u00b2 villas, from $2.1M (IDR 38.4B), handover Q4 2028. Its plot is not yet marked on Nuanu's map."}];
+const IMG={"w": 7320, "h": 7688, "z": 3, "t": 1024};
+const C={};for(const c of CATS)C[c[0]]={n:c[1],c:c[2],k:c[3]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const SHORT={re:"Real Estate",stay:"Stay",edu:"Schools & Kids",atelier:"Ateliers",art:"Art & Culture",food:"Food & Nightlife",well:"Wellness & Sport",events:"Events & Music",park:"Parks & Nature",access:"Parking & Gate"};
+const on=new Set(CATS.map(c=>c[0]));let sel=null,q="",soonOn=false;
+const show=d=>on.has(d.c)||(soonOn&&!!d.soon);
+$("soonc").textContent=D.filter(d=>d.soon).length;
+const counts={};for(const d of D)counts[d.c]=(counts[d.c]||0)+1;
+$("tabs").innerHTML=CATS.map(([k,n,c,kk])=>`<button class="tab" data-c="${k}" aria-pressed="true" title="${n}" style="--c:${c};--k:${kk}"><i></i><span>${SHORT[k]}</span><small>${counts[k]||0}</small></button>`).join("");
+// map
+const map=L.map("map",{crs:L.CRS.Simple,minZoom:-1.5,maxZoom:IMG.z+1,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,attributionControl:false,zoomControl:false,bounceAtZoomLimits:false});
+const S=2**IMG.z,bounds=L.latLngBounds([[-IMG.h/S,0],[0,IMG.w/S]]);
+const tl=L.tileLayer("/media/map/tiles/{z}/{x}/{y}.webp",{tileSize:IMG.t,noWrap:true,bounds,minNativeZoom:0,maxNativeZoom:IMG.z,minZoom:-1.5,maxZoom:IMG.z+1,keepBuffer:4,updateWhenZooming:false}).addTo(map);
+tl.once("load",()=>$("load").classList.add("gone"));
+setTimeout(()=>$("load").classList.add("gone"),6000);
+map.setMaxBounds(bounds.pad(.08));map.options.maxBoundsViscosity=.9;
+const fit=()=>{map.fitBounds(bounds,{padding:[4,4]});map.setMinZoom(Math.min(map.getZoom(),0))};
+fit();
+const cover=()=>{const z=map.getBoundsZoom(bounds,true);if(z>map.getZoom()+.3)map.setView(bounds.getCenter(),Math.min(z,1.5),{animate:false})};cover();
+L.control.zoom({position:"topright"}).addTo(map);
+const Fs=L.Control.extend({onAdd(){const b=L.DomUtil.create("button","fs");b.innerHTML="⤢";b.title="Whole map";b.setAttribute("aria-label","Show whole map");L.DomEvent.disableClickPropagation(b);b.onclick=()=>{fit();};return b}});
+new Fs({position:"topright"}).addTo(map);
+const Full=L.Control.extend({onAdd(){const b=L.DomUtil.create("button","fs");b.innerHTML="⛶";b.title="Full screen";b.setAttribute("aria-label","Full screen");L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const el=document.querySelector(".mapbox");try{if(document.fullscreenElement)document.exitFullscreen();else (el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch(()=>{})}catch(e){}};return b}});
+const EMB=document.documentElement.classList.contains("emb");
+if(EMB){const Op=L.Control.extend({onAdd(){const a=L.DomUtil.create("a","full");a.href="/nuanu-map";a.target="_top";a.textContent="↗";a.title="Open the full map";a.setAttribute("aria-label","Open the full map");L.DomEvent.disableClickPropagation(a);return a}});new Op({position:"topright"}).addTo(map)}
+else new Full({position:"topright"}).addTo(map);
+if(EMB&&matchMedia("(pointer:coarse)").matches){
+ map.dragging.disable();map.getContainer().style.touchAction="pan-y";
+ let t;const g=$("g2");
+ map.getContainer().addEventListener("touchmove",e=>{if(e.touches.length===1){g.classList.add("on");clearTimeout(t);t=setTimeout(()=>g.classList.remove("on"),1100)}else{g.classList.remove("on");if(!map.dragging.enabled())map.dragging.enable()}},{passive:true});
+ map.getContainer().addEventListener("touchend",e=>{if(!e.touches.length)map.dragging.disable()},{passive:true});
+}
+document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),120));
+
+const zc=()=>{const z=map.getZoom(),el=map.getContainer();el.classList.toggle("z2",z>=1.25);el.classList.toggle("z3",z>=2.25);el.classList.toggle("zlo",z<1.25)};
+map.on("zoomend",zc);zc();
+
+const mk={};
+for(const d of D){
+ const c=C[d.c];
+ const icon=L.divIcon({className:"pin-wrap",iconSize:[34,34],iconAnchor:[17,17],html:`<div class="pn ${d.c}" style="--c:${c.c};--k:${c.k}"><b>${d.id}</b>${d.soon?`<em>${esc(d.ho.replace("Opening ",""))}</em>`:""}<span class="lab">${esc(d.n)}</span></div>`});
+ const m=L.marker([-d.y/S,d.x/S],{icon,title:d.n,keyboard:true,riseOnHover:true,zIndexOffset:d.c==="re"?500:0});
+ m.on("click",()=>pick(d.id,false));
+ mk[d.id]=m;
+}
+function sync(){
+ for(const d of D){const v=show(d);const m=mk[d.id];if(v&&!map.hasLayer(m))m.addTo(map);if(!v&&map.hasLayer(m))m.remove()}
+ for(const b of $("tabs").children)b.setAttribute("aria-pressed",on.has(b.dataset.c));
+ $("all").setAttribute("aria-pressed",on.size===CATS.length);$("soon").setAttribute("aria-pressed",soonOn);
+ if(sel&&!show(D.find(x=>x.id===sel)))closeSheet();
+ renderList();
+}
+function frame(f){const pts=D.filter(f||(d=>on.has(d.c))).map(d=>[-d.y/S,d.x/S]);if(pts.length)map.flyToBounds(L.latLngBounds(pts).pad(.2),{maxZoom:2.5,duration:.6})}
+$("all").addEventListener("click",()=>{if(on.size===CATS.length){on.clear();soonOn=false}else{CATS.forEach(c=>on.add(c[0]));soonOn=false}sync();if(on.size)fit()});
+$("soon").addEventListener("click",()=>{soonOn=!soonOn;if(soonOn&&on.size===CATS.length)on.clear();sync();if(soonOn)frame(d=>d.soon)});
+$("tabs").addEventListener("click",e=>{
+ const b=e.target.closest(".tab");if(!b)return;const k=b.dataset.c;
+ on.has(k)?on.delete(k):on.add(k);sync();if(on.has(k))frame();
+});
+
+function visible(){return D.filter(d=>show(d)&&(!q||(d.n+" "+(d.d||"")+" "+(d.dev||"")).toLowerCase().includes(q)||String(d.id)===q))}
+function pick(id,fly){
+ const d=D.find(x=>x.id===id);if(!d)return;
+ if(!show(d)){on.add(d.c);sync()}
+ if(sel&&mk[sel])mk[sel].getElement()?.querySelector(".pn")?.classList.remove("sel");
+ sel=id;const el=mk[id].getElement();el&&el.querySelector(".pn").classList.add("sel");mk[id].setZIndexOffset(2000);
+ const c=C[d.c];
+ $("sb").textContent=d.id;$("sb").style.background=c.c;$("sb").style.color=c.k;
+ $("sn").innerHTML=esc(d.n)+(d.soon?`<span class="tag">Coming soon</span>`:"");$("sc").textContent=c.n;$("sd").textContent=d.d;
+ const rows=[["Handover",d.ho],["Status",d.st],["Developer",d.dev],["From",d.fr],["Projected ROI",d.roi],["Ownership",d.ten],["Sizes",d.sz]].filter(r=>r[1]);
+ $("sdl").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("");$("sdl").style.display=rows.length?"":"none";
+ $("sg").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n+" Nuanu Bali");
+ $("sheet").classList.add("on");
+ const ll=[-d.y/S,d.x/S];
+ if(fly){map.flyTo(ll,Math.max(map.getZoom(),2.75),{duration:.7})}
+ else if(!map.getBounds().pad(-.15).contains(ll))map.panTo(ll);
+ renderList();
+ try{if(location.hash!=="#p"+id)location.hash="p"+id}catch(e){}
+}
+function closeSheet(){$("sheet").classList.remove("on");if(sel&&mk[sel]){mk[sel].getElement()?.querySelector(".pn")?.classList.remove("sel");mk[sel].setZIndexOffset(0)}sel=null;renderList()}
+$("sx").onclick=closeSheet;
+function step(dir){const v=visible();if(!v.length)return;let i=v.findIndex(d=>d.id===sel);i=(i+dir+v.length)%v.length;pick(v[i].id,true)}
+$("sp").onclick=()=>step(-1);$("snx").onclick=()=>step(1);
+L.DomEvent.disableClickPropagation($("sheet"));L.DomEvent.disableScrollPropagation($("sheet"));
+
+function renderList(){
+ const v=visible();let h="";
+ for(const [k] of CATS){const it=v.filter(d=>d.c===k);if(!it.length)continue;const c=C[k];
+  h+=`<div class="grp"><h3><i style="background:${c.c}"></i>${c.n}</h3><ul>`+it.map(d=>`<li><button data-id="${d.id}" class="${d.id===sel?"sel":""}"><span class="num" style="background:${c.c};color:${c.k}">${d.id}</span><span class="t">${esc(d.n)}<small>${esc(d.d)}</small></span>${d.ho?`<span class="ho ${d.soon?"s":""}">${esc(d.ho.split(" ·")[0].replace("Opening ",""))}</span>`:""}</button></li>`).join("")+`</ul></div>`}
+ if(soonOn)h+=EXTRA.map(e=>`<div class="extra"><b>${esc(e.n)} <span class="ho s">Coming soon</span></b>${esc(e.d)}</div>`).join("");
+ $("list").innerHTML=v.length||soonOn?h:(on.size?`<p class="empty">Nothing matches “${esc(q)}” in the selected categories.</p>`:"");
+ $("sum").textContent=soonOn&&!on.size?`Coming soon: ${v.length} places on the map, plus 1 announced project`:!on.size?"No category selected — tap a category above to show it on the map.":on.size===CATS.length&&!q?`Showing all ${D.length} places`:`Showing ${v.length} place${v.length===1?"":"s"} in ${on.size} categor${on.size===1?"y":"ies"}`;
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;pick(+b.dataset.id,true);if(innerWidth<960)document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"start"})});
+$("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();renderList()});
+new ResizeObserver(()=>map.invalidateSize()).observe(document.querySelector(".mapbox"));
+sync();
+const m0=/^#p(\d+)$/.exec(location.hash);if(m0)setTimeout(()=>pick(+m0[1],true),300);
+}
+</script>
+</body>
+</html>
